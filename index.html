@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BISWA MODS IND V1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--n:#00d9ff}
+body{
+ background:#030609;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+button,input,select{font:inherit}
+.screen{
+ display:none;min-height:100vh;
+ align-items:center;justify-content:center;
+ padding:18px;
+}
+.screen.active{display:flex}
+.panel{
+ width:100%;max-width:390px;
+ padding:25px 20px;
+ background:#080e15;
+ border:1px solid var(--n);
+ border-radius:15px;
+ box-shadow:0 0 22px #00d9ff22;
+}
+.logo{
+ text-align:center;font-size:42px;
+ color:var(--n);margin-bottom:12px;
+ text-shadow:0 0 20px var(--n);
+}
+h1{text-align:center;font-size:25px}
+h1 span{color:var(--n)}
+.sub{
+ text-align:center;font-size:10px;
+ letter-spacing:4px;color:#8294a5;
+ margin:12px 0 25px;
+}
+input,select{
+ width:100%;padding:14px;
+ margin:9px 0;background:#03090e;
+ border:1px solid #174456;
+ color:white;border-radius:8px;
+ outline:none;
+}
+button{
+ border:1px solid var(--n);
+ border-radius:8px;
+ background:linear-gradient(100deg,#007fa9,#00cfff);
+ color:white;font-weight:bold;
+ padding:13px;width:100%;
+ margin-top:10px;cursor:pointer;
+}
+button.secondary{
+ background:#0c1822;color:var(--n);
+}
+button:disabled{opacity:.7;cursor:wait}
+.spinner{
+ display:inline-block;width:13px;height:13px;
+ border:2px solid #ffffff55;
+ border-top-color:white;border-radius:50%;
+ animation:spin .65s linear infinite;
+ vertical-align:middle;margin-right:7px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{
+ text-align:center;font-size:12px;
+ margin:17px 0;color:#00ed9b;
+}
+.error{color:#ff526b!important}
+.success{color:#00ed9b!important}
+.footer{
+ text-align:center;font-size:10px;
+ color:#657b8b;margin-top:20px;
+}
+.msg{
+ min-height:20px;text-align:center;
+ font-size:12px;margin-top:12px;
+}
+.shake{animation:shake .35s}
+@keyframes shake{
+ 0%,100%{transform:translateX(0)}
+ 25%{transform:translateX(-6px)}
+ 75%{transform:translateX(6px)}
+}
+.option{
+ border:1px solid #20394a;
+ padding:15px;border-radius:9px;
+ margin:10px 0;background:#060d14;
+ cursor:pointer;
+}
+.option.selected{
+ border-color:var(--n);
+ box-shadow:0 0 12px #00d9ff25;
+ background:#0a1d29;
+}
+.option small{display:block;color:#8295a5;margin-top:5px}
+#floating{
+ display:none;position:fixed;z-index:999;
+ top:80px;left:15px;
+ width:280px;max-width:calc(100vw - 30px);
+ background:#03070c;
+ border:1px solid var(--n);
+ border-radius:13px;
+ box-shadow:0 0 16px #00d9ff66;
+ animation:enter .3s ease,glow 3s infinite;
+ overflow:hidden;
+}
+#floating.visible{display:block}
+@keyframes enter{
+ from{opacity:0;transform:scale(.88)}
+ to{opacity:1;transform:scale(1)}
+}
+@keyframes glow{
+ 50%{box-shadow:0 0 25px var(--n)}
+}
+.menu-head{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ padding:12px;
+ border-bottom:1px solid #153b4b;
+ cursor:move;touch-action:none;
+}
+.menu-head h3{font-size:14px}
+.menu-head span{color:var(--n)}
+.close{
+ width:28px;height:28px;padding:0;
+ margin:0;background:#111c25;
+ font-size:19px;
+}
+.menu-info{
+ display:flex;justify-content:space-between;
+ padding:10px;font-size:10px;
+ color:var(--n);
+ border-bottom:1px solid #183343;
+}
+.scroll-area{
+ max-height:190px;
+ overflow-y:auto;
+ padding:5px 11px;
+ scrollbar-width:thin;
+ scrollbar-color:var(--n) #101820;
+}
+.feature{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ padding:10px 1px;
+ border-bottom:1px solid #15232d;
+ font-size:12px;
+}
+.switch{
+ width:34px;height:19px;
+ background:#26333e;border-radius:20px;
+ position:relative;cursor:pointer;
+ flex-shrink:0;
+}
+.switch:after{
+ content:"";position:absolute;
+ top:3px;left:3px;width:13px;height:13px;
+ border-radius:50%;background:white;
+ transition:.2s;
+}
+.switch.on{background:var(--n)}
+.switch.on:after{left:18px}
+.adjust{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ padding:8px;margin:6px 10px;
+ border:1px solid #16445a;
+ border-radius:7px;font-size:11px;
+}
+.adjust button{
+ width:29px;padding:5px;margin:0;
+}
+.menu-actions{padding:8px 11px}
+.menu-actions button{
+ padding:9px;margin-top:6px;font-size:10px;
+}
+#miniLogo{
+ display:none;position:fixed;
+ z-index:1000;top:140px;left:15px;
+ width:49px;height:49px;
+ border:2px solid var(--n);
+ border-radius:50%;
+ background:#050c13;color:var(--n);
+ font-size:22px;font-weight:bold;
+ box-shadow:0 0 15px var(--n);
+ align-items:center;justify-content:center;
+ touch-action:none;cursor:pointer;
+}
+#miniLogo.visible{display:flex}
+.design{
+ border:1px solid #284456;
+ border-radius:8px;padding:14px;
+ margin:9px 0;cursor:pointer;
+}
+.design.selected{border-color:var(--n)}
+.theme-purple{--n:#b45cff}
+.theme-green{--n:#00f5a0}
+.theme-red{--n:#ff486b}
+@media(max-height:650px){
+ .panel{padding:17px}
+ .sub{margin:8px 0 15px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<section class="screen active" id="intro">
+ <div class="panel">
+  <div class="logo">◈</div>
+  <h1>BISWA MODS <span>IND V1</span></h1>
+  <div class="sub">PREMIUM EDITION</div>
+  <div class="status">● INITIALIZING INTERFACE</div>
+  <button onclick="busy(this,()=>show('key'))">GET STARTED</button>
+  <div class="footer">DEVELOPER : BISWAJIT RABHA</div>
+ </div>
+</section>
+
+<!-- KEY -->
+<section class="screen" id="key">
+ <div class="panel" id="keyPanel">
+  <div class="logo">⌑</div>
+  <h1>KEY <span>ACTIVATION</span></h1>
+  <div class="sub">SECURE ACCESS</div>
+  <input id="keyInput" placeholder="Enter activation key">
+  <button onclick="checkKey(this)">CHECK & ACTIVATE KEY</button>
+  <div class="msg" id="keyMsg">WAITING FOR KEY VERIFICATION</div>
+  <div class="footer">BISWA MODS IND V1</div>
+ </div>
+</section>
+
+<!-- HOME -->
+<section class="screen" id="home">
+ <div class="panel">
+  <h1>BISWA MODS <span>IND V1</span></h1>
+  <div class="sub">CONTROL DASHBOARD</div>
+
+  <label>GAME SELECTION</label>
+  <select id="game">
+   <option>Free Fire India</option>
+  </select>
+
+  <label>ANDROID VERSION</label>
+  <select id="android">
+   <option>Android 10</option>
+   <option>Android 11</option>
+   <option>Android 12</option>
+   <option>Android 13</option>
+   <option>Android 14</option>
+   <option>Android 15</option>
+  </select>
+
+  <div class="option selected" onclick="choose(this,'risk')">
+   <b>RISK MODS</b>
+   <small>Visual demo profile</small>
+  </div>
+
+  <div class="option" onclick="choose(this,'antiban')">
+   <b>ANTIBAN MODS</b>
+   <small>Interface status demo only</small>
+  </div>
+
+  <button onclick="busy(this,startMenu)">ACTIVE FLOATING</button>
+  <button class="secondary" onclick="busy(this,()=>show('design'))">
+   CHANGE MENU DESIGN
+  </button>
+  <div class="status">● KEY ACTIVE</div>
+  <div class="footer">DEVELOPER : BISWAJIT RABHA</div>
+ </div>
+</section>
+
+<!-- DESIGN -->
+<section class="screen" id="design">
+ <div class="panel">
+  <h1>MENU <span>DESIGN</span></h1>
+  <div class="sub">SELECT YOUR THEME</div>
+
+  <div class="design selected" onclick="setTheme('cyan',this)">CYAN NEON</div>
+  <div class="design" onclick="setTheme('purple',this)">PURPLE NEON</div>
+  <div class="design" onclick="setTheme('green',this)">GREEN NEON</div>
+  <div class="design" onclick="setTheme('red',this)">RED NEON</div>
+
+  <button onclick="busy(this,restartMenu)">RESTART MENU</button>
+  <button class="secondary" onclick="busy(this,()=>show('home'))">BACK HOME</button>
+ </div>
+</section>
+
+<!-- FLOATING MENU -->
+<div id="floating">
+ <div class="menu-head" id="dragHandle">
+  <h3>BISWA MODS <span>IND V1</span></h3>
+  <button class="close" onclick="busy(this,minimize)">×</button>
+ </div>
+
+ <div class="menu-info">
+  <span>● RUNNING</span>
+  <span>KEY : ACTIVE</span>
+ </div>
+
+ <div class="scroll-area" id="featureList"></div>
+
+ <div class="adjust">
+  <b>AIMFOV</b>
+  <button onclick="busy(this,()=>adjust('aim',-5))">−</button>
+  <span id="aimValue">120</span>
+  <button onclick="busy(this,()=>adjust('aim',5))">+</button>
+ </div>
+
+ <div class="adjust">
+  <b>SEK BAR</b>
+  <button onclick="busy(this,()=>adjust('sek',-.1))">−</button>
+  <span id="sekValue">1.0x</span>
+  <button onclick="busy(this,()=>adjust('sek',.1))">+</button>
+ </div>
+
+ <div class="menu-actions">
+  <button class="secondary" onclick="busy(this,minimize)">MINIMIZE MENU</button>
+  <button class="secondary" onclick="busy(this,removeMenu)">REMOVE MENU</button>
+  <button class="secondary" onclick="busy(this,()=>show('design'))">CHANGE DESIGN</button>
+ </div>
+
+ <div class="footer" style="padding:0 0 10px">
+  DEVELOPER : BISWAJIT RABHA
+ </div>
+</div>
+
+<div id="miniLogo" onclick="busy(this,openMenu)">B</div>
+
+<script>
+const VALID_KEY="BISWA-74748-IND";
+let mode="risk",aim=120,sek=1.0;
+
+const profiles={
+ risk:[
+  "Risk Profile 01","Visual Preview 02",
+  "Overlay Preview 03","Display Layout 04",
+  "Touch Indicator 05","Color Preview 06",
+  "Status Panel 07","Screen Grid 08",
+  "HUD Preview 09","Performance Display 10"
+ ],
+ antiban:[
+  "Interface Monitor 01","Status Indicator 02",
+  "Display Preview 03","Visual Layout 04",
+  "Touch Monitor 05","Color Indicator 06",
+  "Screen Monitor 07","HUD Preview 08",
+  "UI Status 09","Performance Panel 10"
+ ]
+};
+
+// Universal loading animation
+function busy(button,callback){
+ if(button.disabled)return;
+
+ const old=button.innerHTML;
+ button.disabled=true;
+ button.innerHTML='<span class="spinner"></span>PROCESSING...';
+
+ setTimeout(()=>{
+  button.disabled=false;
+  button.innerHTML=old;
+  callback();
+ },650);
+}
+
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>
+  s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function checkKey(button){
+ const input=document.getElementById('keyInput');
+ const msg=document.getElementById('keyMsg');
+ const panel=document.getElementById('keyPanel');
+
+ busy(button,()=>{
+  const value=input.value.trim();
+
+  if(!value){
+   msg.textContent='PLEASE ENTER YOUR ACTIVATION KEY';
+   msg.className='msg error';
+   panel.classList.remove('shake');
+   void panel.offsetWidth;
+   panel.classList.add('shake');
+   return;
+  }
+
+  if(value!==VALID_KEY){
+   msg.textContent='✕ WRONG KEY! INVALID ACTIVATION KEY';
+   msg.className='msg error';
+   panel.classList.remove('shake');
+   void panel.offsetWidth;
+   panel.classList.add('shake');
+   input.value='';
+   input.focus();
+   return;
+  }
+
+  msg.textContent='✓ KEY VERIFIED SUCCESSFULLY';
+  msg.className='msg success';
+
+  setTimeout(()=>show('home'),700);
+ });
+}
+
+function choose(el,value){
+ mode=value;
+ document.querySelectorAll('.option').forEach(o=>
+  o.classList.remove('selected'));
+ el.classList.add('selected');
+}
+
+function render(){
+ const list=document.getElementById('featureList');
+ list.innerHTML='';
+
+ profiles[mode].forEach((name,i)=>{
+  const row=document.createElement('div');
+  row.className='feature';
+
+  const label=document.createElement('span');
+  label.textContent=name;
+
+  const toggle=document.createElement('div');
+  toggle.className='switch'+(i%2===0?' on':'');
+  toggle.onclick=()=>toggle.classList.toggle('on');
+
+  row.append(label,toggle);
+  list.appendChild(row);
+ });
+}
+
+function startMenu(){
+ render();
+ show('home');
+ document.getElementById('floating').classList.add('visible');
+ document.getElementById('miniLogo').classList.remove('visible');
+}
+
+function minimize(){
+ document.getElementById('floating').classList.remove('visible');
+ document.getElementById('miniLogo').classList.add('visible');
+}
+
+function openMenu(){
+ document.getElementById('miniLogo').classList.remove('visible');
+ document.getElementById('floating').classList.add('visible');
+}
+
+function removeMenu(){
+ document.getElementById('floating').classList.remove('visible');
+ document.getElementById('miniLogo').classList.remove('visible');
+}
+
+function adjust(type,value){
+ if(type==='aim'){
+  aim=Math.max(0,Math.min(360,aim+value));
+  document.getElementById('aimValue').textContent=aim;
+ }else{
+  sek=Math.max(.1,Math.min(5,sek+value));
+  document.getElementById('sekValue').textContent=sek.toFixed(1)+'x';
+ }
+}
+
+function setTheme(color,el){
+ document.body.className='theme-'+color;
+ document.querySelectorAll('.design').forEach(d=>
+  d.classList.remove('selected'));
+ el.classList.add('selected');
+}
+
+function restartMenu(){
+ const menu=document.getElementById('floating');
+ const visible=menu.classList.contains('visible');
+
+ menu.classList.remove('visible');
+
+ setTimeout(()=>{
+  render();
+  if(visible)menu.classList.add('visible');
+ },500);
+}
+
+// Drag support for touch and mouse
+function draggable(element,handle){
+ let active=false,sx=0,sy=0,ox=0,oy=0;
+
+ handle.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  active=true;
+  const r=element.getBoundingClientRect();
+  sx=e.clientX;sy=e.clientY;
+  ox=r.left;oy=r.top;
+  handle.setPointerCapture(e.pointerId);
+ });
+
+ handle.addEventListener('pointermove',e=>{
+  if(!active)return;
+
+  const x=Math.max(0,Math.min(
+   innerWidth-element.offsetWidth,
+   ox+e.clientX-sx));
+  const y=Math.max(0,Math.min(
+   innerHeight-element.offsetHeight,
+   oy+e.clientY-sy));
+
+  element.style.left=x+'px';
+  element.style.top=y+'px';
+ });
+
+ handle.addEventListener('pointerup',()=>active=false);
+ handle.addEventListener('pointercancel',()=>active=false);
+}
+
+draggable(
+ document.getElementById('floating'),
+ document.getElementById('dragHandle')
+);
+
+draggable(
+ document.getElementById('miniLogo'),
+ document.getElementById('miniLogo')
+);
+</script>
+</body>
+</html>
